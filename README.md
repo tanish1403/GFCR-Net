@@ -1,9 +1,11 @@
 # GFCR-Net: Gradient-Guided and Frequency-Gated Context Refinement for Robust Ship Detection in Complex Optical Remote Sensing Images
 
-**Tanish, Vidhan Jain, and Sobhan Kanti Dhara**
-Department of Electronics and Communication Engineering, National Institute of Technology Rourkela, India
+Official PyTorch implementation of the IEEE Geoscience and Remote Sensing Letters (GRSL) paper:
 
-> ⚠️ **Note:** This repository currently contains the project documentation only. The full source code (neck implementation, configs, and training scripts) will be uploaded here once the paper is officially accepted and published.
+**GFCR-Net: Gradient-Guided and Frequency-Gated Context Refinement for Robust Ship Detection in Complex Optical Remote Sensing Images**
+**Tanish, Vidhan Jain, and Sobhan Kanti Dhara**
+
+_IEEE Geoscience and Remote Sensing Letters (GRSL), 2026_
 
 ---
 
@@ -189,6 +191,7 @@ model.show_result('demo/demo.jpg', result, out_file='result.jpg')
 
 ---
 
+<!--
 ## Citation
 
 If you find this work useful for your research, please cite:
@@ -201,4 +204,4 @@ If you find this work useful for your research, please cite:
   year    = {2026},
   note    = {Submitted / In press}
 }
-```
+``` -->
