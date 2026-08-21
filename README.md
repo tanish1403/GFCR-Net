@@ -2,7 +2,7 @@
 
 Official PyTorch implementation of the IEEE Geoscience and Remote Sensing Letters (GRSL) paper:
 
- **GFCR-Net: Gradient-Guided and Frequency-Gated Context Refinement for Robust Ship Detection in Complex Optical Remote Sensing Images**
+**GFCR-Net: Gradient-Guided and Frequency-Gated Context Refinement for Robust Ship Detection in Complex Optical Remote Sensing Images**
 
 **Tanish, Vidhan Jain, and Sobhan Kanti Dhara**
 
@@ -83,8 +83,16 @@ pip install numpy==1.26.4
 
 ### 7. Verify installation
 
+On Windows (Command Prompt or PowerShell):
+
 ```bash
-pip list | grep -E 'torch|mmcv|mmdet|mmengine|mmrotate|torch-dct|numpy'
+python -m pip list | findstr /I "torch mmcv mmdet mmengine mmrotate torch-dct numpy"
+```
+
+On Linux or macOS:
+
+```bash
+python -m pip list | grep -E 'torch|mmcv|mmdet|mmengine|mmrotate|torch-dct|numpy'
 ```
 
 ---
@@ -94,34 +102,43 @@ pip list | grep -E 'torch|mmcv|mmdet|mmengine|mmrotate|torch-dct|numpy'
 ```
 gfcr-net/
 ├── configs/
-│   ├── _base_/                              # Base dataset / schedule / runtime configs (from MMRotate)
+│   ├── _base_/
 │   └── gfcrnet/
-│       └── gfcrnet_r50_fpn_1x_sccos.py       # GFCR-Net + Oriented R-CNN config
+│       └── gfcrnet_r50_fpn_1x_sccos.py
 ├── mmrotate/
 │   └── models/
 │       └── necks/
-│           ├── gfcr_net.py                   # GGBE, FGBM, GRCM, DSCR, GFCRNet implementation
-│           └── __init__.py                   # Neck registry (adds GFCRNet)
+│           ├── gfcr_net.py
+│           └── __init__.py
 ├── tools/
-│   ├── train.py                              # Training script (from MMRotate)
-│   ├── test.py                               # Testing / evaluation script (from MMRotate)
+│   ├── train.py
+│   ├── test.py
 │   └── analysis_tools/
-│       └── get_flops.py                      # Params / FLOPs computation
+│       └── get_flops.py
 ├── demo/
-│   └── image_demo.py                         # Single-image inference script (from MMRotate)
+│   └── image_demo.py
 ├── data/
-│   └── sccos_dota/                           # SCCOS dataset in DOTA format (train/val/test)
-├── work_dirs/                                 # Training logs and checkpoints (created at runtime)
+│   └── sccos_dota/
+├── checkpoints/
+├── work_dirs/
 ├── requirements/
 ├── requirements.txt
 └── README.md
 ```
 
-The neck is registered as `GFCRNet` in the MMRotate `ROTATED_NECKS` registry and is a drop-in replacement for the standard FPN neck in any two-stage rotated detection pipeline.
-
 ---
 
+## Pretrained Checkpoints
+
+| Model            | Dataset | Config                                                                       | Checkpoint                                                                                                |
+| ---------------- | ------- | ---------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| GFCR-Net R50 FPN | SCCOS   | [`gfcrnet_r50_fpn_1x_sccos.py`](configs/gfcrnet/gfcrnet_r50_fpn_1x_sccos.py) | [Download checkpoint](https://drive.google.com/file/d/1LDbCax6pcW8pbh4B7gSbA4URZJdYLoAE/view?usp=sharing) |
+
+Download the checkpoint to `checkpoints/gfcrnet_r50_fpn_1x_sccos.pth` and use it for testing or inference.
+
 ## Training
+
+You can use the provided checkpoint or train GFCR-Net on your own dataset. Before training, update the configuration file with your dataset settings, including `data_root`, training, validation, and test image and annotation paths, dataset classes, and any dataset-specific parameters.
 
 ```bash
 cd gfcr-net
@@ -134,56 +151,53 @@ python tools/train.py \
     --gpus 1
 ```
 
-This trains GFCR-Net (GGBE + DSCR neck) with an Oriented R-CNN head and a ResNet-50 backbone pretrained on ImageNet, using SGD (initial learning rate 0.0025, momentum 0.9, weight decay 0.0001) for 36 epochs. Checkpoints and logs are saved to `work_dirs/GFCRNet_train`.
-
-To check the model's parameter count and FLOPs before training:
-
-```bash
-python tools/analysis_tools/get_flops.py configs/gfcrnet/gfcrnet_r50_fpn_1x_sccos.py
-```
+The trained checkpoints are saved in `work_dirs/GFCRNet_train`.
 
 ---
 
 ## Testing
 
+Use either the downloaded checkpoint or a checkpoint generated during training:
+
 ```bash
 mkdir -p work_dirs/GFCRNet_test
 
+# Downloaded checkpoint
+CHECKPOINT=checkpoints/gfcrnet_r50_fpn_1x_sccos.pth
+
+# Or a checkpoint from training
+# CHECKPOINT=work_dirs/GFCRNet_train/latest.pth
+
 python tools/test.py \
     configs/gfcrnet/gfcrnet_r50_fpn_1x_sccos.py \
-    work_dirs/GFCRNet_train/best_AP50_*.pth \
-    --eval bbox \
+    $CHECKPOINT \
     --out work_dirs/GFCRNet_test/results.pkl \
     --show-dir work_dirs/GFCRNet_test/vis
 ```
-
-- `--eval bbox` reports AP50, AP75, AP50:95, and other detection metrics on the test split.
-- `--out` saves raw predictions as a pickle file.
-- `--show-dir` saves visualized detection results (bounding boxes overlaid on images).
-
-For cross-dataset evaluation (e.g., testing the SCCOS-trained checkpoint on HRSC2016 or FGRSCS without fine-tuning), point the config and checkpoint to the target dataset's config file and rerun the same command.
 
 ---
 
 ## Inference
 
-To run GFCR-Net on a single image or a folder of images:
+Set `CHECKPOINT` to the downloaded checkpoint or to a checkpoint from `work_dirs/GFCRNet_train`.
 
 ```bash
+CHECKPOINT=checkpoints/gfcrnet_r50_fpn_1x_sccos.pth
+# CHECKPOINT=work_dirs/GFCRNet_train/latest.pth
+
 python demo/image_demo.py \
     <path/to/image_or_folder> \
     configs/gfcrnet/gfcrnet_r50_fpn_1x_sccos.py \
-    work_dirs/GFCRNet_train/best_AP50_*.pth \
+    $CHECKPOINT \
     --out-file <path/to/output.jpg>
 ```
-
-Alternatively, using the Python API:
 
 ```python
 from mmrotate.apis import init_detector, inference_detector
 
 config_file = 'configs/gfcrnet/gfcrnet_r50_fpn_1x_sccos.py'
-checkpoint_file = 'work_dirs/GFCRNet_train/best_AP50_*.pth'
+checkpoint_file = 'checkpoints/gfcrnet_r50_fpn_1x_sccos.pth'
+# checkpoint_file = 'work_dirs/GFCRNet_train/latest.pth'
 
 model = init_detector(config_file, checkpoint_file, device='cuda:0')
 result = inference_detector(model, 'demo/demo.jpg')
