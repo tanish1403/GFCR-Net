@@ -8,6 +8,12 @@ Official PyTorch implementation of the IEEE Geoscience and Remote Sensing Letter
 
 _IEEE Geoscience and Remote Sensing Letters (GRSL), 2026_
 
+<p align="center">
+  <img src="resources/architecture.png" alt="GFCR-Net architecture diagram" width="900" />
+  <br>
+  <em>Figure 1. Overall architecture of GFCR-Net, highlighting the Gradient-Guided Boundary Enhancement (GGBE) and Dual-Stream Contextual Refinement (DSCR) modules.</em>
+</p>
+
 ---
 
 ## Abstract
